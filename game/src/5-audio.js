@@ -1,11 +1,14 @@
 // Synthesised WebAudio sounds: no audio files, everything is oscillators.
 let ctx = null;
+let muted = false;
+export function toggleMute() { muted = !muted; return muted; }
 function ac() {
   if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
 function tone(freq, dur, type = 'sine', gain = 0.16, when = 0, slideTo = null) {
+  if (muted) return;
   const a = ac(); if (!a) return;
   const t0 = a.currentTime + when;
   const osc = a.createOscillator(), g = a.createGain();

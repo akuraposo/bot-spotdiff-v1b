@@ -5,7 +5,7 @@ import { ROOMS, PANEL } from './1-rooms.js';
 import { drawPanel } from './2-draw-study.js';
 import { DIFFS, diffAt, quadrantOf } from './3-differences.js';
 import { attachInput } from './4-input.js';
-import { sfx } from './5-audio.js';
+import { sfx, toggleMute } from './5-audio.js';
 
 const canvas = document.getElementById('game');
 const c = canvas.getContext('2d');
@@ -97,6 +97,7 @@ game.hint = () => {
   say('The lantern glows over one quarter… (−30 pts)', 2.6);
 };
 
+game.toggleMute = () => say(toggleMute() ? 'Sound off (M)' : 'Sound on (M)', 1.6);
 game.togglePause = () => { if (game.screen === 'play') { game.paused = !game.paused; say(game.paused ? 'Paused' : 'Resumed', 1.5); } };
 game.restartRoom = () => { loadRoom(game.roomIdx); say('Room restarted — fresh eyes!', 2.4); };
 game.next = () => {
@@ -259,7 +260,7 @@ function drawFooter(now) {
     rr(b.x, b.y, b.w, b.h, 14); c.stroke();
     text(labels[i], b.x + b.w / 2, b.y + b.h / 2 + 1, i === 0 ? 23 : 26, '#fff3d6');
   });
-  text('Click either painting · Arrows + Enter · H hint · P pause · R restart', 580, 713, 13.5, '#a58fc4', 'center', 'normal');
+  text('Click either painting · Arrows + Enter · H hint · P pause · R restart · M mute', 580, 713, 13.5, '#a58fc4', 'center', 'normal');
 }
 
 function overlayPanel(title, lines, button) {
@@ -282,6 +283,12 @@ function draw(now) {
   const altered = new Set(room().diffs);
   drawPanel(c, PANEL.leftX + shake, PANEL.y, room(), new Set(), now);
   drawPanel(c, PANEL.rightX - shake, PANEL.y, room(), altered, now);
+  if (game.screen === 'play' && game.timeLeft <= 30) {
+    const a = 0.10 + 0.08 * Math.sin(now * 6);
+    const vg = c.createRadialGradient(640, 360, 320, 640, 360, 780);
+    vg.addColorStop(0, 'rgba(255,40,40,0)'); vg.addColorStop(1, `rgba(255,40,40,${a})`);
+    c.fillStyle = vg; c.fillRect(0, 0, 1280, 720);
+  }
   drawMarkers(now);
   // particles + floaters
   for (const p of game.particles) {

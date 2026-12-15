@@ -40,5 +40,6 @@ export function attachInput(canvas, game) {
     else if (k === 'p' || k === 'P' || k === 'Escape') game.togglePause();
     else if (k === 'r' || k === 'R') game.restartRoom();
     else if (k === 'n' || k === 'N') game.next();
+    else if (k === 'm' || k === 'M') game.toggleMute();
   });
 }
